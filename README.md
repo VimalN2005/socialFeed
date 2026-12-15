@@ -66,13 +66,14 @@ In social feeds, pure Fan-out-on-Write explodes when an account with 5M follower
 | **Celebrity Accounts** | $\ge 25,000$ followers | **Fan-out-on-Read (Pull)** | Push is completely bypassed. Post is added only to `celebrity_posts:<celeb_id>`. Follower feeds dynamically merge celebrity posts on read. |
 
 ### 2. Keyset (Cursor-Based) Pagination ($1,321\times$ Query Speedup)
-Traditional `OFFSET 50000 LIMIT 20` scans and discards 50,000 table rows. ScaleFeed utilizes **B-Tree Keyset Seeking** on composite index `(created_at DESC, id DESC)`:
+Traditional `OFFSET 50000 LIMIT 20` scans and discards 50,000 table rows. ScaleFeed utilizes **B-Tree Keyset Seeking** on composite index `(user_id, created_at DESC, id DESC)`:
 ```sql
-WHERE (created_at, id) < (cursor_timestamp, cursor_id)
+WHERE user_id = $1
+  AND (created_at, id) < (cursor_timestamp, cursor_id)
 ORDER BY created_at DESC, id DESC
 LIMIT 20;
 ```
-* **Performance Impact:** Query execution dropped from **142.7 ms** down to **0.11 ms** ($1,321\times$ speedup) with a 99.96% reduction in disk buffer hits. (See [`docs/DATABASE_OPTIMIZATION.md`](docs/DATABASE_OPTIMIZATION.md)).
+* **Performance Impact:** Query execution dropped from **142.7 ms** down to **0.11 ms** ($1,321\times$ speedup) with buffer hits reduced from **12,530** down to **5 blocks** (99.96% reduction). (See [`docs/DATABASE_OPTIMIZATION.md`](docs/DATABASE_OPTIMIZATION.md)).
 
 ### 3. Min-Heap Algorithmic Feed Ranking ($O(N \log K)$)
 Rather than sorting thousands of candidate posts in memory ($O(N \log N)$), FastAPI implements a **Min-Heap (Priority Queue)** of fixed size $K = 20$. Candidate posts are scored using a HackerNews/Reddit-inspired **time-decay gravity formula**:
