@@ -61,3 +61,10 @@ Total Requests Analyzed: 142,500 | Max Latency Recorded: 114ms | 0 Failures
 
 ### 4.3 Min-Heap Algorithmic Ranking Throughput
 * FastAPI's $O(N \log K)$ Min-Heap ranking engine processed 100 candidate posts per feed request in an average of **0.82 milliseconds** CPU time, proving the effectiveness of priority queue bounded buffers over full dataset sorting in memory.
+
+---
+
+## 5. Related Architecture & Design Proofs
+- **Query Plans & Composite Indexing (`EXPLAIN ANALYZE`):** [`DATABASE_OPTIMIZATION.md`](./DATABASE_OPTIMIZATION.md)
+- **System Design ADRs & Trade-offs:** [`SYSTEM_DESIGN_DECISIONS.md`](./SYSTEM_DESIGN_DECISIONS.md)
+- **Architecture Overview:** [`ARCHITECTURE.md`](./ARCHITECTURE.md)
